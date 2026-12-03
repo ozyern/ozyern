@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ARCHIVE, SPECS } from '../data/site'
-import { ArrowUpRight } from './Icons'
+import { ArrowUpRight, BrandIcon } from './Icons'
 
 const SPIRAL_RINGS = Array.from({ length: 18 }, (_, i) => i)
 
@@ -41,7 +41,10 @@ export default memo(function SpiralArchive() {
                 style={{ '--thumb-tilt': idx % 2 === 0 ? '-1.4deg' : '1.4deg' }}
               >
                 <span className="spiral-thumb__bar mono">
-                  <span>{item.name}</span>
+                  <span className="spiral-thumb__name">
+                    {item.brand && <BrandIcon name={item.brand} size={12} />}
+                    <span>{item.name}</span>
+                  </span>
                   <ArrowUpRight size={12} />
                 </span>
                 <span className="spiral-thumb__body mono">{item.linkLabel}</span>

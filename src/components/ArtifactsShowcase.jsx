@@ -1,43 +1,57 @@
 import { memo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { FLAGSHIPS } from '../data/site'
-import { ArrowUpRight } from './Icons'
+import { ArrowUpRight, BrandIcon, DiscIcon, TerminalIcon } from './Icons'
 
 function ArtifactVisual({ project }) {
-  if (project.artifactType === 'wristband') {
+  /* 01 Exhale: Crisp square album sleeve + peeking Espresso vinyl record */
+  if (project.artifactType === 'vinyl-sleeve') {
     return (
-      <div className="artifact-wristband" aria-hidden="true">
-        <div className="wristband-end wristband-end--left">
-          <span className="wristband-hole" />
-          <span className="wristband-hole" />
-        </div>
-        <div className="wristband-band">
-          <svg className="wristband-topo" viewBox="0 0 220 74" fill="none">
-            <path
-              d="M-10 56c24-28 48-6 74-28s44 10 70-12 52 14 78-4"
-              stroke="rgba(245,236,227,0.45)"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M-10 68c28-22 52 0 78-22s48 6 72-12 46 16 74-2"
-              stroke="rgba(245,236,227,0.3)"
-              strokeWidth="1.3"
-            />
-          </svg>
-          <span className="wristband-serial mono">{project.serial}</span>
-          <div className="wristband-copy">
-            <span className="wristband-title mono">{project.name}</span>
-            <span className="wristband-sub mono">Android · Windows · Wear OS · 9,713 DLs</span>
+      <div className="artifact-sleeve-wrap" aria-hidden="true">
+        <img
+          src="/assets/espresso-vinyl.webp"
+          alt=""
+          width="260"
+          height="260"
+          loading="lazy"
+          decoding="async"
+          className="artifact-sleeve__disc"
+        />
+        <div className="artifact-sleeve">
+          <div className="artifact-sleeve__top mono">
+            <span>24-BIT / 192KHZ</span>
+            <DiscIcon size={14} />
           </div>
-        </div>
-        <div className="wristband-end wristband-end--right">
-          <span className="wristband-hole" />
-          <span className="wristband-hole" />
+          <div className="artifact-sleeve__art">
+            <img
+              src="/assets/exhale-logo.webp"
+              alt=""
+              width="74"
+              height="74"
+              loading="lazy"
+              decoding="async"
+              className="artifact-sleeve__logo"
+            />
+            <img
+              src="/assets/exhale-phone-player.webp"
+              alt=""
+              width="340"
+              height="759"
+              loading="lazy"
+              decoding="async"
+              className="artifact-sleeve__shot"
+            />
+          </div>
+          <div className="artifact-sleeve__foot">
+            <strong className="artifact-sleeve__title">EXHALE</strong>
+            <span className="artifact-sleeve__meta mono">ANDROID · WIN · WEAR OS</span>
+          </div>
         </div>
       </div>
     )
   }
 
+  /* 02 BrinaOS: ColorOS build-tag / firmware manifest hangtag with real ColorOS badge & barcode */
   if (project.artifactType === 'hangtag') {
     return (
       <div className="artifact-hangtag" aria-hidden="true">
@@ -45,14 +59,29 @@ function ArtifactVisual({ project }) {
         <div className="hangtag-back" />
         <div className="hangtag-front">
           <span className="hangtag-grommet" />
+          <div className="hangtag-head-row">
+            <div className="hangtag-meta mono">
+              <span>COS 16 / 17</span>
+              <span>SM8350 · SM8250</span>
+            </div>
+            <img
+              src="/assets/coloros-16.webp"
+              alt=""
+              width="52"
+              height="45"
+              loading="lazy"
+              decoding="async"
+              className="hangtag-cos-badge"
+            />
+          </div>
           <div className="hangtag-icons mono">
             <span>erofs</span>
             <span>smali</span>
             <span>XBL</span>
-            <span>A17</span>
+            <span>SE30</span>
           </div>
           <div className="hangtag-brand mono">{project.name}</div>
-          <div className="hangtag-desc">ColorOS 16 / 17 &amp; OxygenOS 16 · SM8350 / SM8250</div>
+          <div className="hangtag-desc">brina.sh · caffeine.sh · Feather Engine</div>
           <div className="hangtag-barcode">
             <span className="barcode-bars" />
             <span className="barcode-num mono">{project.serial}</span>
@@ -62,18 +91,26 @@ function ArtifactVisual({ project }) {
     )
   }
 
+  /* 03 Feather Kernel: Industrial hardware QC inspection ticket + real OnePlus 9 Pro hardware */
   if (project.artifactType === 'ticket') {
     return (
       <div className="artifact-ticket" aria-hidden="true">
         <div className="ticket-main">
-          <svg className="ticket-woodcut" viewBox="0 0 110 110" fill="none">
-            <path d="M6 94 28 44l14 20 18-36 18 28 10-12 16 50H6Z" fill="#e35342" fillOpacity="0.88" />
-            <path d="M20 74h72M14 84h84M34 54l12 8M60 44l12 10" stroke="#171717" strokeWidth="2.2" strokeLinecap="round" />
-          </svg>
+          <div className="ticket-device-frame">
+            <img
+              src="/assets/oneplus-9pro.webp"
+              alt=""
+              width="90"
+              height="106"
+              loading="lazy"
+              decoding="async"
+              className="ticket-device-img"
+            />
+          </div>
           <div className="ticket-body">
             <span className="ticket-stamp mono">OFFICIAL BAKASU KERNEL</span>
             <span className="ticket-sub">OnePlus 9 &amp; 9 Pro (lemonade / lemonadep)</span>
-            <span className="ticket-row mono">LINUX 5.4 · SUSFS v2.4.0 · TCP BBR</span>
+            <span className="ticket-row mono">LINUX 5.4 · SUSFS v2.4.0 · FEATHER_A17</span>
             <div className="ticket-foot">
               <span className="ticket-title mono">FEATHER</span>
               <span className="ticket-yr mono">v1.5</span>
@@ -81,7 +118,7 @@ function ArtifactVisual({ project }) {
           </div>
         </div>
         <div className="ticket-stub mono">
-          <span className="ticket-stub__code">FEATHER-54</span>
+          <span className="ticket-stub__code">BAKASU-54</span>
           <span className="ticket-stub__seat">{project.serial}</span>
           <span className="ticket-stub__qr" />
         </div>
@@ -89,23 +126,34 @@ function ArtifactVisual({ project }) {
     )
   }
 
+  /* 04 Brina Recovery: Authentic Rust ramdisk serial/build terminal console (no cartoon buttons) */
   return (
-    <div className="artifact-crt" aria-hidden="true">
-      <div className="crt-bezel">
-        <div className="crt-screen mono">
-          <span className="crt-screen__head">BRINA RECOVERY · RUST</span>
-          <span className="crt-screen__sub">aarch64 · API 30 · LZ4-legacy ramdisk</span>
-          <div className="crt-screen__btns">
-            <span>Install</span>
-            <span>Wipe</span>
-            <span className="crt-active">ADB Sideload</span>
-            <span>OnePlus 9 Pro Haptics</span>
-          </div>
-        </div>
+    <div className="artifact-terminal mono" aria-hidden="true">
+      <div className="term-titlebar">
+        <span className="term-titlebar__left">
+          <TerminalIcon size={13} />
+          <span>brina-pack — SM8350</span>
+        </span>
+        <BrandIcon name="rust" size={14} />
       </div>
-      <div className="crt-vent">
-        <span className="crt-led crt-led--red" />
-        <span className="crt-slot" />
+      <div className="term-body">
+        <div className="term-cmd">$ cargo ndk -t aarch64 build --release</div>
+        <div className="term-row">
+          <span className="term-key">TARGET</span>
+          <span>lemonade / lemonadep · API 30</span>
+        </div>
+        <div className="term-row">
+          <span className="term-key">RAMDISK</span>
+          <span>boot.img (LZ4-legacy)</span>
+        </div>
+        <div className="term-row">
+          <span className="term-key">MODULES</span>
+          <span>adb_root · sideload · qcom_haptics</span>
+        </div>
+        <div className="term-status">
+          <span className="term-pill">READY · GPL-3.0</span>
+          <span>SHA256 VERIFIED</span>
+        </div>
       </div>
     </div>
   )
@@ -179,6 +227,11 @@ export default memo(function ArtifactsShowcase({ onSelectProject, onOpenWorkRout
                     {badge}
                   </span>
                 ))}
+                {project.brands?.map((brand) => (
+                  <span key={brand} className="brand-chip" title={brand}>
+                    <BrandIcon name={brand} size={12} />
+                  </span>
+                ))}
               </div>
 
               <p className="artifact-notes__thesis">{project.thesis}</p>
@@ -205,6 +258,7 @@ export default memo(function ArtifactsShowcase({ onSelectProject, onOpenWorkRout
                     target="_blank"
                     rel="noreferrer noopener"
                   >
+                    {link.brand && <BrandIcon name={link.brand} size={12} />}
                     <span>{link.label}</span>
                     <ArrowUpRight size={12} />
                   </a>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ABOUT_MODAL } from '../data/site'
-import { ArrowUpRight } from './Icons'
+import { ArrowUpRight, BrandIcon, CloseIcon } from './Icons'
 
 export default function DrawerModal({ project, showAbout, onClose }) {
   const reduced = useReducedMotion()
@@ -44,7 +44,8 @@ export default function DrawerModal({ project, showAbout, onClose }) {
               onClick={onClose}
               aria-label="Close detail sheet"
             >
-              Close ×
+              <span>Close</span>
+              <CloseIcon size={13} />
             </button>
 
             {project ? (
@@ -83,6 +84,7 @@ export default function DrawerModal({ project, showAbout, onClose }) {
                         target="_blank"
                         rel="noreferrer noopener"
                       >
+                        {link.brand && <BrandIcon name={link.brand} size={13} />}
                         <span>{link.label}</span>
                         <ArrowUpRight size={13} />
                       </a>

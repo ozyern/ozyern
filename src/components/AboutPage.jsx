@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ABOUT_MODAL, PROFILE, SPECS } from '../data/site'
-import { ArrowUpRight } from './Icons'
+import { ArrowLeft, ArrowUpRight } from './Icons'
 
 export default memo(function AboutPage({ onNavigate }) {
   const [maskPeeled, setMaskPeeled] = useState(false)
@@ -23,7 +23,8 @@ export default memo(function AboutPage({ onNavigate }) {
                 onNavigate('/')
               }}
             >
-              ← Back to desk
+              <ArrowLeft size={12} />
+              <span>Back to desk</span>
             </a>
           </div>
 
@@ -43,17 +44,21 @@ export default memo(function AboutPage({ onNavigate }) {
               </ul>
             </div>
 
-            {/* Interactive Portrait Badge with Draggable Mask */}
+            {/* Interactive Portrait Polaroid with Real Etched Artwork + Draggable Mask */}
             <div className="about-polaroid-wrap">
               <div className="about-polaroid-base">
-                <svg width="84" height="84" viewBox="0 0 84 84" fill="none" aria-hidden="true">
-                  <rect x="8" y="8" width="68" height="68" rx="14" stroke="#b63526" strokeWidth="2.4" />
-                  <circle cx="32" cy="36" r="3.2" fill="#b63526" />
-                  <circle cx="52" cy="36" r="3.2" fill="#b63526" />
-                  <path d="M29 50c6 7 20 7 26 0" stroke="#b63526" strokeWidth="2.8" strokeLinecap="round" />
-                </svg>
-                <span className="signature-wordmark">ozyern :)</span>
-                <span className="mono about-polaroid-meta">{PROFILE.handle} · {PROFILE.location}</span>
+                <img
+                  src="/assets/dev-portrait.webp"
+                  alt="Etched portrait illustration of Aditya Jha"
+                  width="320"
+                  height="320"
+                  decoding="async"
+                  className="about-polaroid-img"
+                />
+                <span className="signature-wordmark">ozyern</span>
+                <span className="mono about-polaroid-meta">
+                  {PROFILE.handle} · {PROFILE.location}
+                </span>
               </div>
 
               <motion.button

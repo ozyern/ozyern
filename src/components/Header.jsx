@@ -2,89 +2,25 @@ import { memo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NAV_LINKS } from '../data/site'
 
-function HoverDoodle({ id }) {
-  if (id === 'about') {
-    return (
-      <svg className="nav-doodle" width="64" height="44" viewBox="0 0 64 44" fill="none" aria-hidden="true">
-        <motion.path
-          d="M21 26c0-8 5-14 11-14s11 6 11 14c0 7-5 12-11 12s-11-5-11-12Z"
-          stroke="#f2e3cf"
-          strokeWidth="2"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.3 }}
-        />
-        <motion.path
-          d="M22 15l4-6 5 5 5-6 5 7"
-          stroke="#f2e3cf"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.3, delay: 0.06 }}
-        />
-        <circle cx="29" cy="24" r="1.4" fill="#f2e3cf" />
-        <circle cx="36" cy="24" r="1.4" fill="#f2e3cf" />
-        <path d="M29 29c2 2.2 5 2.2 7 0" stroke="#f2e3cf" strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M9 18l3 3-3 3-3-3 3-3ZM54 14l2.5 2.5L54 19l-2.5-2.5L54 14Z" stroke="#ee6b5b" strokeWidth="1.5" />
-      </svg>
-    )
-  }
-
-  if (id === 'work') {
-    return (
-      <svg className="nav-doodle" width="58" height="46" viewBox="0 0 58 46" fill="none" aria-hidden="true">
-        <motion.path
-          d="M25 2v12M33 2v12"
-          stroke="#f2e3cf"
-          strokeWidth="2.2"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.25 }}
-        />
-        <motion.rect
-          x="15"
-          y="13"
-          width="28"
-          height="28"
-          rx="4"
-          stroke="#f2e3cf"
-          strokeWidth="2"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.3, delay: 0.04 }}
-        />
-        <circle cx="25" cy="25" r="1.5" fill="#f2e3cf" />
-        <circle cx="33" cy="25" r="1.5" fill="#f2e3cf" />
-        <path d="M25 31c2.5 2.4 5.5 2.4 8 0" stroke="#ee6b5b" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    )
+/* Minimal single-stroke Muji pen marks only — zero cartoon faces or nested SVGs */
+function HoverStroke({ id }) {
+  const paths = {
+    about: 'M6 15c7-8 14 8 21-1s14 7 21-1',
+    work: 'M12 16V6h24v10M18 11h12',
+    contact: 'M8 15c10-9 20-9 32 0M36 9l4 6-7 1',
   }
 
   return (
-    <svg className="nav-doodle" width="60" height="46" viewBox="0 0 60 46" fill="none" aria-hidden="true">
-      <motion.circle
-        cx="26"
-        cy="28"
-        r="11"
-        stroke="#f2e3cf"
-        strokeWidth="2"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.3 }}
-      />
-      <circle cx="23" cy="26" r="1.4" fill="#f2e3cf" />
-      <circle cx="29" cy="26" r="1.4" fill="#f2e3cf" />
-      <path d="M22 31c2.2 2 5.8 2 8 0" stroke="#f2e3cf" strokeWidth="1.6" strokeLinecap="round" />
+    <svg className="nav-stroke" width="54" height="22" viewBox="0 0 54 22" fill="none" aria-hidden="true">
       <motion.path
-        d="M39 10l8 8M47 10l-8 8"
+        d={paths[id] || paths.about}
         stroke="#ee6b5b"
-        strokeWidth="2"
+        strokeWidth="1.65"
         strokeLinecap="round"
+        strokeLinejoin="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.25, delay: 0.06 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       />
     </svg>
   )
@@ -125,7 +61,7 @@ export default memo(function Header({ currentRoute, onNavigate }) {
     <header className="site-header">
       <nav className="top-nav" aria-label="Primary navigation">
         <a
-          className={`top-nav__face${currentRoute === '/' ? ' top-nav__face--active' : ''}`}
+          className={`top-nav__mark mono${currentRoute === '/' ? ' top-nav__mark--active' : ''}`}
           href="/"
           aria-label="Home desk overview"
           onClick={(e) => {
@@ -133,16 +69,8 @@ export default memo(function Header({ currentRoute, onNavigate }) {
             onNavigate('/')
           }}
         >
-          <svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="1.7" fill="currentColor" />
-            <circle cx="17" cy="9" r="1.7" fill="currentColor" />
-            <path
-              d="M6.5 13.5c2 4.5 11 4.5 13 0"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
+          <span className="top-nav__mark-dot" aria-hidden="true" />
+          <span>oz</span>
         </a>
 
         <ul className="top-nav__list">
@@ -160,12 +88,12 @@ export default memo(function Header({ currentRoute, onNavigate }) {
                   {hovered === link.id && (
                     <motion.div
                       className="top-nav__popup"
-                      initial={{ opacity: 0, y: 8, scale: 0.88 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: 0.9 }}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
                       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <HoverDoodle id={link.id} />
+                      <HoverStroke id={link.id} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -182,14 +110,15 @@ export default memo(function Header({ currentRoute, onNavigate }) {
                     <motion.path
                       d="M44 5c24-1 38 7 38 16s-16 16-39 16S6 30 6 20 19 6 44 5Z"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      strokeWidth="1.65"
                       strokeLinecap="round"
+                      strokeLinejoin="round"
                       initial={false}
                       animate={{
                         pathLength: showOval ? 1 : 0,
                         opacity: showOval ? 1 : 0,
                       }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </svg>
                 </a>

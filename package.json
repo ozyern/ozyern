@@ -5,8 +5,10 @@
   "type": "module",
   "dependencies": {
     "framer-motion": "^14.14.0",
+    "lucide-react": "^1.87.0",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "simple-icons": "^16.39.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.3",

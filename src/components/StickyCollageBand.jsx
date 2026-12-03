@@ -1,14 +1,46 @@
-import { memo, useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { memo, useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { BELIEF_NOTES, COLLAGE_ITEMS } from '../data/site'
+import { BrandIcon, TerminalIcon } from './Icons'
 
 function MiniCollagePreview({ item }) {
   return (
     <div className={`collage-screen collage-screen--${item.accent}`}>
       <div className="collage-screen__top mono">
         <span>{item.kicker}</span>
-        <span className="collage-screen__dot" aria-hidden="true" />
+        {item.brands && (
+          <span className="collage-screen__brands" aria-hidden="true">
+            {item.brands.map((b) => (
+              <BrandIcon key={b} name={b} size={11} />
+            ))}
+          </span>
+        )}
       </div>
+
+      {item.shot ? (
+        <div className="collage-screen__media">
+          <img
+            src={item.shot}
+            alt=""
+            width={item.shotWidth}
+            height={item.shotHeight}
+            loading="lazy"
+            decoding="async"
+            style={item.shotPos ? { objectPosition: item.shotPos } : undefined}
+          />
+        </div>
+      ) : (
+        <div className="collage-screen__term mono" aria-hidden="true">
+          <div className="collage-screen__term-head">
+            <TerminalIcon size={12} />
+            <span>shell</span>
+          </div>
+          {item.terminalLines?.map((line) => (
+            <code key={line}>{line}</code>
+          ))}
+        </div>
+      )}
+
       <div className="collage-screen__title">{item.title}</div>
       <p className="collage-screen__detail">{item.detail}</p>
     </div>
@@ -16,7 +48,7 @@ function MiniCollagePreview({ item }) {
 }
 
 function CollageCard({ item, progress, reduced, onInspect }) {
-  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [item.speed * -1, item.speed])
+  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [item.speed * -1.4, item.speed * 1.4])
 
   return (
     <motion.button
@@ -24,7 +56,7 @@ function CollageCard({ item, progress, reduced, onInspect }) {
       className={`collage-card collage-card--${item.col}`}
       style={{ y, '--tilt': `${item.tilt}deg` }}
       whileHover={reduced ? undefined : { rotate: 0, scale: 1.02 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
       onClick={() => onInspect?.(item.previewKind)}
     >
       <span className="collage-card__tape" aria-hidden="true" />
@@ -35,32 +67,87 @@ function CollageCard({ item, progress, reduced, onInspect }) {
 
 export default memo(function StickyCollageBand({ onSelectArtifact }) {
   const trackRef = useRef(null)
+  const [isWide, setIsWide] = useState(true)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start end', 'end start'],
   })
 
-  const note1Y = useTransform(scrollYProgress, [0.22, 0.44], reduced ? [0, 0] : [0, -100])
-  const note1Rot = useTransform(scrollYProgress, [0.22, 0.44], reduced ? [-2.5, -2.5] : [-2.5, -14])
-  const note1Op = useTransform(scrollYProgress, [0.28, 0.44], reduced ? [1, 1] : [1, 0])
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    mass: 0.4,
+  })
 
-  const note2Y = useTransform(scrollYProgress, [0.46, 0.72], reduced ? [0, 0] : [0, -86])
-  const note2Rot = useTransform(scrollYProgress, [0.46, 0.72], reduced ? [2, 2] : [2, 12])
-  const note2Op = useTransform(scrollYProgress, [0.54, 0.72], reduced ? [1, 1] : [1, 0])
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1120px)')
+    const sync = () => setIsWide(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const note1Y = useTransform(smoothProgress, [0.16, 0.46], reduced ? [0, 0] : [0, -110])
+  const note1Rot = useTransform(smoothProgress, [0.16, 0.46], reduced ? [-2.5, -2.5] : [-2.5, -14])
+  const note1Op = useTransform(smoothProgress, [0.22, 0.46], reduced ? [1, 1] : [1, 0])
+
+  const note2Y = useTransform(smoothProgress, [0.48, 0.78], reduced ? [0, 0] : [0, -96])
+  const note2Rot = useTransform(smoothProgress, [0.48, 0.78], reduced ? [2, 2] : [2, 12])
+  const note2Op = useTransform(smoothProgress, [0.56, 0.78], reduced ? [1, 1] : [1, 0])
+
+  const marginSlipY = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [36, -36])
+  const stampSealY = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [-28, 32])
 
   const leftItems = COLLAGE_ITEMS.filter((i) => i.col === 'left')
   const rightItems = COLLAGE_ITEMS.filter((i) => i.col === 'right')
 
   const mapKindToArtifact = (kind) => {
     if (kind === 'connect' || kind === 'wave') return onSelectArtifact('exhale')
-    if (kind === 'terminal' || kind === 'badge') return onSelectArtifact('brinaos')
+    if (kind === 'terminal') return onSelectArtifact('brinaos')
     if (kind === 'kernel') return onSelectArtifact('feather')
     return onSelectArtifact('brina-recovery')
   }
 
   return (
     <section ref={trackRef} className="collage-band" aria-label="Engineering Collage">
+      {isWide && (
+        <>
+          <div className="collage-peek-shot" aria-hidden="true">
+            <span className="mask-tape mask-tape--top" />
+            <img
+              src="/assets/exhale-phone-home.webp"
+              alt=""
+              width="320"
+              height="715"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <motion.div
+            style={{ y: marginSlipY }}
+            className="collage-ephemera collage-ephemera--left print-qc-slip mono"
+            aria-hidden="true"
+          >
+            <span className="print-qc-slip__head">BRINAOS · LOG</span>
+            <span className="print-qc-slip__row">EROFS: MOUNTED</span>
+            <span className="print-qc-slip__row">SMALI: PATCHED</span>
+            <span className="print-qc-slip__row">XBL: DDR5 SAFE</span>
+          </motion.div>
+
+          <motion.div
+            style={{ y: stampSealY }}
+            className="collage-ephemera collage-ephemera--right postal-seal mono"
+            aria-hidden="true"
+          >
+            <span>OFFICIAL BAKASU</span>
+            <strong>FEATHER</strong>
+            <span>OP9 · OP9 PRO</span>
+          </motion.div>
+        </>
+      )}
+
       <div className="sticky-notes-rail" aria-hidden="true">
         <div className="sticky-notes-stack">
           <div className="stack-note pinned-note--kraft">
@@ -68,7 +155,7 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
               <path
                 d="M9 14v21a7 7 0 0 0 14 0V11a5 5 0 0 0-10 0v22a3 3 0 0 0 6 0V16"
                 stroke="#6d655e"
-                strokeWidth="2.4"
+                strokeWidth="1.65"
                 strokeLinecap="round"
               />
             </svg>
@@ -97,7 +184,7 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
             <CollageCard
               key={item.id}
               item={item}
-              progress={scrollYProgress}
+              progress={smoothProgress}
               reduced={reduced}
               onInspect={mapKindToArtifact}
             />
@@ -109,7 +196,7 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
             <CollageCard
               key={item.id}
               item={item}
-              progress={scrollYProgress}
+              progress={smoothProgress}
               reduced={reduced}
               onInspect={mapKindToArtifact}
             />

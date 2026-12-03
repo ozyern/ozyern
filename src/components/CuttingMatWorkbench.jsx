@@ -1,8 +1,82 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { CUTTING_MAT_ITEMS } from '../data/site'
+import { CpuIcon, ResetIcon } from './Icons'
 
 const RULER_NUMS = Array.from({ length: 18 }, (_, i) => String(i + 1))
+
+function MatCardContent({ card }) {
+  if (card.kind === 'polaroid') {
+    return (
+      <div className="mat-polaroid">
+        <div className="mat-polaroid__img-wrap">
+          <img
+            src={card.image}
+            alt=""
+            width={card.imgW}
+            height={card.imgH}
+            loading="lazy"
+            decoding="async"
+            style={card.imgPos ? { objectPosition: card.imgPos } : undefined}
+          />
+        </div>
+        <div className="mat-polaroid__foot">
+          <span className="mat-card__badge mono">{card.badge}</span>
+          <strong className="mat-card__title">{card.title}</strong>
+          <span className="mat-card__sub mono">{card.subtitle}</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (card.kind === 'receipt') {
+    return (
+      <div className="mat-receipt mono">
+        <div className="mat-receipt__top">
+          <span className="mat-card__badge">{card.badge}</span>
+          <CpuIcon size={13} />
+        </div>
+        <strong className="mat-receipt__title">{card.title}</strong>
+        <span className="mat-receipt__sub">{card.subtitle}</span>
+        <div className="mat-receipt__rows">
+          {card.rows.map((r) => (
+            <span key={r}>{r}</span>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (card.kind === 'vinyl-stamp') {
+    return (
+      <div className="mat-vinyl-card">
+        <img
+          src={card.image}
+          alt=""
+          width={card.imgW}
+          height={card.imgH}
+          loading="lazy"
+          decoding="async"
+          className="mat-vinyl-card__disc"
+        />
+        <div className="mat-vinyl-card__meta">
+          <span className="mat-card__badge mono">{card.badge}</span>
+          <strong className="mat-card__title">{card.title}</strong>
+          <span className="mat-card__sub mono">{card.subtitle}</span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mat-card__frame">
+      <span className="mat-card__badge mono">{card.badge}</span>
+      <strong className="mat-card__title">{card.title}</strong>
+      <span className="mat-card__sub mono">{card.subtitle}</span>
+      <p className="mat-card__body">{card.body}</p>
+    </div>
+  )
+}
 
 export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
   const matRef = useRef(null)
@@ -39,24 +113,11 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
 
   return (
     <section id="workbench" className="mat-section" aria-labelledby="workbench-title">
-      {/* Campfire guitarist perched on top of cutting mat border */}
-      <div className="mat-campfire-wrap" aria-hidden="true">
-        <svg className="mat-campfire" width="170" height="82" viewBox="0 0 170 82" fill="none">
-          <path d="M18 74c8-16 20-20 34-10" stroke="#e35342" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M46 74c12-10 24 0 36 0" stroke="#e35342" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M62 72l16-6M64 66l14 6" stroke="#e35342" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M70 64c-4-7 0-14 4-18 2 5 6 8 4 18Z" stroke="#e35342" strokeWidth="1.8" strokeLinejoin="round" />
-          <circle cx="106" cy="24" r="11" stroke="#e35342" strokeWidth="2" />
-          <circle cx="96" cy="15" r="5" stroke="#e35342" strokeWidth="1.8" />
-          <circle cx="116" cy="15" r="5" stroke="#e35342" strokeWidth="1.8" />
-          <path
-            d="M95 38l-24 12 28 8 18-16M90 54l12 18h20"
-            stroke="#e35342"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+      {/* Subtle Swiss registration ruler tab on top border of the cutting mat */}
+      <div className="mat-registration mono" aria-hidden="true">
+        <span>+ GRID 46MM</span>
+        <span>18 × 12 IN BENCH</span>
+        <span>IST +5:30 +</span>
       </div>
 
       <div className="mat-stage">
@@ -79,7 +140,8 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
               </div>
 
               <button type="button" className="mat-reset-btn mono" onClick={handleReset}>
-                Reset desk
+                <ResetIcon size={12} />
+                <span>Reset desk</span>
               </button>
             </div>
 
@@ -88,7 +150,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
                 <motion.div
                   key={card.id}
                   data-mat-card={card.id}
-                  className={`mat-card mat-card--${card.tone}`}
+                  className={`mat-card mat-card--${card.tone || card.kind}`}
                   drag={isDesktop}
                   dragConstraints={matRef}
                   dragElastic={0.14}
@@ -104,12 +166,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
                   onPointerDown={() => bringToFront(card.id)}
                   transition={{ type: 'spring', stiffness: 280, damping: 24 }}
                 >
-                  <div className="mat-card__frame">
-                    <span className="mat-card__badge mono">{card.badge}</span>
-                    <strong className="mat-card__title">{card.title}</strong>
-                    <span className="mat-card__sub mono">{card.subtitle}</span>
-                    <p className="mat-card__body">{card.body}</p>
-                  </div>
+                  <MatCardContent card={card} />
                 </motion.div>
               ))}
             </div>
@@ -123,7 +180,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
           </div>
         </div>
 
-        {/* Peek-Out Bio Polaroid Card + Draggable Sticker Mask Over Avatar Badge */}
+        {/* Peek-Out Bio Polaroid Card with real etched portrait + translucent draggable tape mask */}
         <div className="peek-tray">
           <motion.div
             ref={maskArenaRef}
@@ -134,15 +191,17 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
           >
             <span className="peek-card__badge mono">WHAT&apos;S HIS DEAL?</span>
 
-            {/* Visual badge slot with draggable sticker mask covering portrait */}
             <div className="peek-avatar-slot">
-              <div className="peek-avatar-reveal" aria-hidden="true">
-                <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-                  <rect x="6" y="6" width="52" height="52" rx="12" stroke="#b63526" strokeWidth="2.2" />
-                  <circle cx="24" cy="27" r="2.6" fill="#b63526" />
-                  <circle cx="40" cy="27" r="2.6" fill="#b63526" />
-                  <path d="M22 39c4 5 16 5 20 0" stroke="#b63526" strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
+              <div className="peek-avatar-reveal">
+                <img
+                  src="/assets/dev-portrait.webp"
+                  alt="Monochrome portrait illustration of Aditya Jha"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  className="peek-avatar-img"
+                />
                 <span className="peek-avatar-sub mono">ADITYA JHA</span>
               </div>
 
@@ -173,7 +232,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
                 onOpenAbout()
               }}
             >
-              <span className="peek-card__face">@ozyern :)</span>
+              <span className="peek-card__face">@ozyern</span>
               <span className="peek-card__cta">About Aditya →</span>
             </a>
           </motion.div>

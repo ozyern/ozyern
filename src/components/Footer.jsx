@@ -1,108 +1,78 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { INTEREST_OPTIONS, PROFILE, SOCIALS } from '../data/site'
-import { ArrowUpRight, CheckIcon, CopyIcon } from './Icons'
+import { ArrowUpRight, BrandIcon, CheckIcon, CopyIcon, DiscIcon } from './Icons'
 
+/* Minimal Muji-style single-stroke architectural schematic (fill="none", uniform strokeWidth=1.65) */
 function ProgressiveSketch({ level, reduced }) {
   const show1 = level >= 1
   const show2 = level >= 2
   const show3 = level >= 3
+  const ease = [0.22, 1, 0.36, 1]
 
   return (
-    <svg className="sketch-fill-svg" viewBox="0 0 240 200" fill="none" aria-hidden="true">
-      <motion.rect
-        x="26"
-        y="34"
-        width="188"
-        height="136"
-        rx="14"
+    <svg className="sketch-fill-svg" viewBox="0 0 240 190" fill="none" aria-hidden="true">
+      {/* Layer 1: Architectural open notebook / drafting plane */}
+      <motion.path
+        d="M36 44h168v104H36z"
         stroke="#e35342"
-        strokeWidth="2.4"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         initial={false}
-        animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 1 : 0.14 }}
-        transition={{ duration: reduced ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-      />
-      <motion.rect
-        x="48"
-        y="52"
-        width="56"
-        height="98"
-        rx="9"
-        stroke="#e35342"
-        strokeWidth="2.2"
-        initial={false}
-        animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 1 : 0.16 }}
+        transition={{ duration: reduced ? 0 : 0.38, ease }}
       />
       <motion.path
-        d="M126 106v-12a24 24 0 0 1 48 0v12"
+        d="M120 44v104"
         stroke="#e35342"
-        strokeWidth="2.3"
+        strokeWidth="1.65"
         strokeLinecap="round"
         initial={false}
-        animate={{ pathLength: show2 ? 1 : 0, opacity: show2 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 0.65 : 0 }}
+        transition={{ duration: reduced ? 0 : 0.32, ease }}
       />
-      <motion.rect
-        x="118"
-        y="104"
-        width="14"
-        height="24"
-        rx="6"
-        fill="#e35342"
-        initial={false}
-        animate={{ scale: show2 ? 1 : 0, opacity: show2 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.22 }}
-      />
-      <motion.rect
-        x="168"
-        y="104"
-        width="14"
-        height="24"
-        rx="6"
-        fill="#e35342"
-        initial={false}
-        animate={{ scale: show2 ? 1 : 0, opacity: show2 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.22 }}
-      />
+
+      {/* Layer 2: Precision acoustic waveform + calibrated device chassis line */}
       <motion.path
-        d="M62 112v-14M70 118v-26M78 115v-20M86 121v-32M94 113v-16"
+        d="M54 96h12l7-24 9 48 9-36 7 24 6-12h10"
         stroke="#b63526"
-        strokeWidth="2.4"
+        strokeWidth="1.65"
         strokeLinecap="round"
+        strokeLinejoin="round"
         initial={false}
         animate={{ pathLength: show2 ? 1 : 0, opacity: show2 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.36 }}
+        transition={{ duration: reduced ? 0 : 0.44, ease }}
       />
       <motion.path
-        d="M16 170c12-26 26-44 46-50-4 20-16 40-46 50Z"
-        fill="#e35342"
-        fillOpacity="0.22"
+        d="M140 64h44v64h-44z"
         stroke="#e35342"
-        strokeWidth="2"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={false}
+        animate={{ pathLength: show2 ? 1 : 0, opacity: show2 ? 1 : 0 }}
+        transition={{ duration: reduced ? 0 : 0.38, ease }}
+      />
+
+      {/* Layer 3: Calibration radial dial arc + corner drafting registration marks */}
+      <motion.path
+        d="M162 82a14 14 0 1 1-9.9 4.1"
+        stroke="#b63526"
+        strokeWidth="1.65"
+        strokeLinecap="round"
         initial={false}
         animate={{ pathLength: show3 ? 1 : 0, opacity: show3 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.4 }}
+        transition={{ duration: reduced ? 0 : 0.42, ease }}
       />
       <motion.path
-        d="M224 170c-12-24-24-42-44-48 4 18 16 38 44 48Z"
-        fill="#e35342"
-        fillOpacity="0.22"
+        d="M24 32h8M24 32v8M216 32h-8M216 32v8M24 160h8M24 160v-8M216 160h-8M216 160v-8"
         stroke="#e35342"
-        strokeWidth="2"
+        strokeWidth="1.65"
+        strokeLinecap="round"
         initial={false}
         animate={{ pathLength: show3 ? 1 : 0, opacity: show3 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.4 }}
-      />
-      <motion.circle
-        cx="150"
-        cy="60"
-        r="9"
-        stroke="#e35342"
-        strokeWidth="2"
-        initial={false}
-        animate={{ scale: show3 ? 1 : 0, opacity: show3 ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.25 }}
+        transition={{ duration: reduced ? 0 : 0.34, ease }}
       />
     </svg>
   )
@@ -137,9 +107,21 @@ export default memo(function Footer({ copied, onCopyEmail }) {
 
   return (
     <footer id="contact" className="site-footer" aria-labelledby="contact-title">
+      <div className="footer-ephemera footer-ephemera--left print-qc-slip mono" aria-hidden="true">
+        <span className="print-qc-slip__head">TIMEZONE · IST</span>
+        <span className="print-qc-slip__row">UTC +05:30 INDIA</span>
+        <span className="print-qc-slip__row">STACK: KMP / C / RUST</span>
+      </div>
+
+      <div className="footer-ephemera footer-ephemera--right postal-seal mono" aria-hidden="true">
+        <span>DISPATCHED</span>
+        <strong>OZYERN</strong>
+        <span>2025 — 2026</span>
+      </div>
+
       <motion.div
         className="index-card"
-        animate={reduced ? undefined : { rotate: checkedCount === 3 ? -1.4 : 0 }}
+        animate={reduced ? undefined : { rotate: checkedCount === 3 ? -1.2 : 0 }}
         transition={{ type: 'spring', stiffness: 220, damping: 20 }}
       >
         <div className="index-card__left">
@@ -185,6 +167,7 @@ export default memo(function Footer({ copied, onCopyEmail }) {
                   rel="noreferrer noopener"
                   className="footer-social-link"
                 >
+                  {s.brand && <BrandIcon name={s.brand} size={12} />}
                   <span>{s.label}</span>
                   <ArrowUpRight size={11} />
                 </a>
@@ -222,15 +205,6 @@ export default memo(function Footer({ copied, onCopyEmail }) {
       </AnimatePresence>
 
       <div className="footer-signoff">
-        <svg className="footer-crt" width="94" height="78" viewBox="0 0 94 78" fill="none" aria-hidden="true">
-          <rect x="16" y="8" width="62" height="42" rx="6" stroke="#f2e3cf" strokeWidth="2.2" />
-          <rect x="24" y="16" width="46" height="26" rx="3" stroke="#f2e3cf" strokeWidth="1.8" />
-          <circle cx="40" cy="27" r="2" fill="#f2e3cf" />
-          <circle cx="54" cy="27" r="2" fill="#f2e3cf" />
-          <path d="M41 34c3 3.5 9 3.5 12 0" stroke="#f2e3cf" strokeWidth="2" strokeLinecap="round" />
-          <path d="M10 62h74l-5-12H15l-5 12Zm24-6h26" stroke="#f2e3cf" strokeWidth="2" strokeLinejoin="round" />
-        </svg>
-
         <div
           ref={lyricRef}
           className={`lyric-marquee${lyricInView ? '' : ' lyric-marquee--paused'}`}
@@ -239,19 +213,19 @@ export default memo(function Footer({ copied, onCopyEmail }) {
           <div className="lyric-marquee__track">
             {[0, 1].map((dup) => (
               <span key={dup} className="lyric-marquee__item" aria-hidden={dup === 1}>
-                <span className="lyric-note">♪</span>
+                <DiscIcon size={14} className="lyric-note" />
                 <span>
                   Now he&apos;s thinkin&apos; &apos;bout me every night, oh — Feather · Espresso ·
                   Exhale v1.0.601 · Official BakaSU Kernel
                 </span>
-                <span className="lyric-note">♪</span>
+                <DiscIcon size={14} className="lyric-note" />
               </span>
             ))}
           </div>
         </div>
 
         <div className="footer-colophon">
-          <span className="footer-signature">ozyern :)</span>
+          <span className="footer-signature">ozyern</span>
           <p className="footer-meta mono">
             © 2026 {PROFILE.name} ({PROFILE.handle}) · about.ozyern.me ·{' '}
             <a href="#top" className="footer-top-link">
