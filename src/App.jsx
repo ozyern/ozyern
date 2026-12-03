@@ -1,65 +1,130 @@
-import { useEffect, useState } from 'react'
-
-import About from './components/About'
-import Ambience from './components/Ambience'
-import Contact from './components/Contact'
-import CursorFollower from './components/CursorFollower'
-import Experience from './components/Experience'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import AboutPage from './components/AboutPage'
+import ArtifactsShowcase from './components/ArtifactsShowcase'
+import CuttingMatWorkbench from './components/CuttingMatWorkbench'
+import DeskFrame from './components/DeskFrame'
+import DrawerModal from './components/DrawerModal'
 import Footer from './components/Footer'
-import Hero from './components/Hero'
-import Preloader from './components/Preloader'
-import Projects from './components/Projects'
-import ScrollProgress from './components/ScrollProgress'
-import SideNav from './components/SideNav'
-import Skills from './components/Skills'
-import Stats from './components/Stats'
+import Header from './components/Header'
+import NotebookHero from './components/NotebookHero'
+import StickyCollageBand from './components/StickyCollageBand'
+import TechMarquee from './components/TechMarquee'
+import WorkPage from './components/WorkPage'
+import { FLAGSHIPS, PROFILE } from './data/site'
 
-/**
- * True only for devices that actually have a pointer to replace. Mounting the
- * custom cursor on a phone costs an animation frame loop forever and shows
- * nothing, so we simply don't.
- */
-function useHasFinePointer() {
-  const [fine, setFine] = useState(false)
-
-  useEffect(() => {
-    const query = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const sync = () => setFine(query.matches)
-    sync()
-    query.addEventListener('change', sync)
-    return () => query.removeEventListener('change', sync)
-  }, [])
-
-  return fine
+function normalizeRoute(path) {
+  if (!path) return '/'
+  const clean = path.replace(/\/+$/, '') || '/'
+  if (clean === '/work' || clean === '/about') return clean
+  return '/'
 }
 
 export default function App() {
-  const hasFinePointer = useHasFinePointer()
+  const [route, setRoute] = useState('/')
+  const [copied, setCopied] = useState(false)
+  const [selectedProject, setSelectedProject] = useState(null)
+  const copyTimerRef = useRef(0)
+
+  useEffect(() => {
+    setRoute(normalizeRoute(window.location.pathname))
+
+    const onPop = () => setRoute(normalizeRoute(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  const navigate = useCallback((nextPath) => {
+    const normalized = normalizeRoute(nextPath)
+    if (typeof window !== 'undefined' && normalizeRoute(window.location.pathname) !== normalized) {
+      window.history.pushState(null, '', normalized)
+    }
+    setRoute(normalized)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+  }, [])
+
+  const copyEmail = useCallback(async () => {
+    let ok = false
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(PROFILE.email)
+        ok = true
+      }
+    } catch {
+      ok = false
+    }
+
+    if (!ok) {
+      const el = document.createElement('textarea')
+      el.value = PROFILE.email
+      el.setAttribute('readonly', '')
+      el.style.position = 'fixed'
+      el.style.opacity = '0'
+      document.body.appendChild(el)
+      el.select()
+      try {
+        ok = document.execCommand('copy')
+      } catch {
+        ok = false
+      }
+      document.body.removeChild(el)
+    }
+
+    if (ok) {
+      setCopied(true)
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2400)
+    }
+  }, [])
+
+  const handleSelectArtifactById = useCallback((id) => {
+    const found = FLAGSHIPS.find((p) => p.id === id)
+    if (found) setSelectedProject(found)
+  }, [])
 
   return (
-    <>
-      <Preloader />
-      <ScrollProgress />
-      {hasFinePointer && <CursorFollower />}
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="desk-page">
+        <DeskFrame />
 
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
 
-      <Ambience />
-      <SideNav />
+        <Header currentRoute={route} onNavigate={navigate} />
 
-      <main id="main">
-        <Hero />
-        <Stats />
-        <Experience />
-        <Projects />
-        <Skills />
-        <About />
-        <Contact />
-      </main>
+        <main id="main" className="desk-stage">
+          {route === '/work' ? (
+            <WorkPage onSelectProject={setSelectedProject} onNavigate={navigate} />
+          ) : route === '/about' ? (
+            <AboutPage onNavigate={navigate} />
+          ) : (
+            <>
+              <NotebookHero copied={copied} onCopyEmail={copyEmail} />
+              <StickyCollageBand onSelectArtifact={handleSelectArtifactById} />
+              <TechMarquee />
+              <ArtifactsShowcase
+                onSelectProject={setSelectedProject}
+                onOpenWorkRoute={() => navigate('/work')}
+              />
+              <CuttingMatWorkbench onOpenAbout={() => navigate('/about')} />
+            </>
+          )}
+        </main>
 
-      <Footer />
-    </>
+        <Footer copied={copied} onCopyEmail={copyEmail} />
+
+        <DrawerModal
+          project={selectedProject}
+          showAbout={false}
+          onClose={() => setSelectedProject(null)}
+        />
+      </div>
+    </MotionConfig>
   )
 }

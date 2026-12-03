@@ -1,11 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta http-equiv="refresh" content="0;url=dist/index.html">
-<meta charset="UTF-8"/>
-<title>Redirecting…</title>
-</head>
-<body style="margin:0;background:#000">
-<script>window.location.replace('dist/index.html')</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#212121" />
+
+    <title>Aditya Jha (@ozyern) — ROMs, Kernels &amp; Audio Software</title>
+    <meta
+      name="description"
+      content="Aditya Jha (@ozyern) — Android ROM porter (BrinaOS), official BakaSU Feather Kernel &amp; Rust recovery maintainer (OnePlus 9 &amp; 9 Pro), and creator of Exhale across Android, Windows, and Wear OS."
+    />
+    <meta name="author" content="Aditya Jha" />
+    <link rel="canonical" href="https://about.ozyern.me/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ozyern" />
+    <meta property="og:title" content="Aditya Jha (@ozyern)" />
+    <meta
+      property="og:description"
+      content="ColorOS porting, official BakaSU Feather Kernel (OnePlus 9 &amp; 9 Pro), and Exhale across Android, Windows, and Wear OS."
+    />
+    <meta property="og:url" content="https://about.ozyern.me/" />
+    <meta property="og:image" content="https://about.ozyern.me/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Aditya Jha (@ozyern) — ROMs, kernels, and audio software"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@iozyern" />
+    <meta name="twitter:title" content="Aditya Jha (@ozyern)" />
+    <meta
+      name="twitter:description"
+      content="ColorOS porting, official BakaSU Feather Kernel (OnePlus 9 &amp; 9 Pro), and Exhale across Android, Windows, and Wear OS."
+    />
+    <meta name="twitter:image" content="https://about.ozyern.me/og.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/instrument-serif-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/gochi-hand-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/inter-latin.woff2"
+      crossorigin
+    />
+
+    <script>
+      (function () {
+        try {
+          var redir = sessionStorage.getItem('ozyern-spa-redirect');
+          if (redir) {
+            sessionStorage.removeItem('ozyern-spa-redirect');
+            window.history.replaceState(null, '', redir);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="module" src="/src/main.jsx"></script>
+  </head>
+
+  <body>
+    <div id="root"><!--app--></div>
+  </body>
 </html>
