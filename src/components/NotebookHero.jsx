@@ -11,6 +11,13 @@ import { BELIEF_NOTES, HERO_EPHEMERA, PROFILE } from '../data/site'
 import { ArrowUpRight, BrandIcon, CheckIcon, CopyIcon } from './Icons'
 import IstClock from './IstClock'
 
+const HERO_WORDS = ['software', 'effortless', 'tactile', 'resilient']
+const NOTE_TILTS = {
+  lined: -2.2,
+  grid: 1.9,
+  kraft: -1.2,
+}
+
 function HeroMorphWord() {
   const [word, setWord] = useState('software')
   const reduced = useReducedMotion()
@@ -23,8 +30,15 @@ function HeroMorphWord() {
     return () => window.removeEventListener('ozyern-hero-word', onWord)
   }, [])
 
+  const cycleWord = () => {
+    setWord((prev) => {
+      const idx = HERO_WORDS.indexOf(prev)
+      return HERO_WORDS[(idx + 1) % HERO_WORDS.length]
+    })
+  }
+
   return (
-    <span className="hero-title__morph-wrap">
+    <span className="hero-title__morph-wrap" onClick={cycleWord}>
       <AnimatePresence mode="wait">
         <motion.em
           key={word}
@@ -41,32 +55,47 @@ function HeroMorphWord() {
   )
 }
 
-function HeroEphemeraPiece({ item, progress, reduced }) {
+function HeroEphemeraPiece({ item, progress, reduced, compact = false }) {
   const isLeft = item.side === 'left'
   const isTop = item.side === 'right-top'
 
-  const rawX = useTransform(
-    progress,
-    [0, 0.72, 1],
-    reduced ? [0, 0, 0] : isLeft ? [-8, 16, 16] : [8, -16, -16],
-  )
-  const rawY = useTransform(
-    progress,
-    [0, 0.72, 1],
-    reduced ? [0, 0, 0] : isTop ? [-12, 22, 22] : [16, -28, -28],
-  )
+  const xRange = compact
+    ? isLeft
+      ? [-14, 4, 4]
+      : isTop
+        ? [14, -4, -4]
+        : [-10, 4, 4]
+    : isLeft
+      ? [-8, 16, 16]
+      : [8, -16, -16]
+
+  const yRange = compact
+    ? isTop
+      ? [-10, 6, 6]
+      : [12, -8, -8]
+    : isTop
+      ? [-12, 22, 22]
+      : [16, -28, -28]
+
+  const rotRange = compact
+    ? [item.tilt, item.tilt * 0.45, item.tilt * 0.45]
+    : [item.tilt, item.tilt * -0.35, item.tilt * -0.35]
+
+  const rawX = useTransform(progress, [0, 0.72, 1], reduced ? [0, 0, 0] : xRange)
+  const rawY = useTransform(progress, [0, 0.72, 1], reduced ? [0, 0, 0] : yRange)
   const rawRot = useTransform(
     progress,
     [0, 0.72, 1],
-    reduced ? [item.tilt, item.tilt, item.tilt] : [item.tilt, item.tilt * -0.35, item.tilt * -0.35],
+    reduced ? [item.tilt, item.tilt, item.tilt] : rotRange,
   )
 
   return (
     <motion.div
       data-cutout-id={item.id}
-      className={`hero-ephemera hero-ephemera--${item.id}`}
+      className={`hero-ephemera hero-ephemera--${item.id}${compact ? ' hero-ephemera--compact' : ''}`}
       style={{ x: rawX, y: rawY, rotate: rawRot }}
       whileHover={reduced ? undefined : { scale: 1.04, rotate: 0 }}
+      whileTap={reduced ? undefined : { scale: 1.04, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 280, damping: 24 }}
       aria-hidden="true"
     >
@@ -127,9 +156,14 @@ function HeroEthosCard({ note, index, progress, reduced }) {
   const end = Math.min(0.72, start + 0.34)
   const y = useTransform(progress, [0, start, end, 1], reduced ? [0, 0, 0, 0] : [18, 18, 0, 0])
   const opacity = useTransform(progress, [0, start, end, 1], reduced ? [1, 1, 1, 1] : [0.78, 0.78, 1, 1])
+  const baseTilt = NOTE_TILTS[note.variant] ?? 0
 
   return (
-    <motion.li className={`pinned-note pinned-note--${note.variant}`} style={{ y, opacity }}>
+    <motion.li
+      className={`pinned-note pinned-note--${note.variant}`}
+      style={{ y, opacity, rotate: baseTilt }}
+      whileTap={reduced ? undefined : { scale: 0.985, rotate: 0 }}
+    >
       {note.variant === 'kraft' && (
         <svg className="paperclip" viewBox="0 0 28 48" fill="none" aria-hidden="true">
           <path
@@ -239,8 +273,22 @@ export default memo(function NotebookHero({ copied, onCopyEmail }) {
                 </div>
               </div>
 
-              {/* Real Exhale v1.0.601 Phone & Wear OS Visual Showcase (Zero SVG Phone Cartoons) */}
+              {/* Real Exhale v1.0.601 Phone & Wear OS Visual Showcase + Adapted Mobile Ephemera */}
               <motion.div className="hero-spread__art" style={{ y: showcaseY }} aria-hidden="true">
+                {!isWide && (
+                  <div className="hero-mobile-ephemera">
+                    {HERO_EPHEMERA.map((item) => (
+                      <HeroEphemeraPiece
+                        key={item.id}
+                        item={item}
+                        progress={smoothProgress}
+                        reduced={reduced}
+                        compact
+                      />
+                    ))}
+                  </div>
+                )}
+
                 <div className="hero-device-stage">
                   <span className="hero-device-stage__tag mono">EXHALE v1.0.601 · LIVE UI</span>
                   <img

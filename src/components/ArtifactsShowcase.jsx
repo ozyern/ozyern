@@ -190,17 +190,21 @@ export default memo(function ArtifactsShowcase({ onSelectProject, onOpenWorkRout
 
       <ol className="artifacts-list">
         {FLAGSHIPS.map((project, idx) => (
-          <li
+          <motion.li
             key={project.id}
             id={`flagship-${project.id}`}
             className={`artifact-row${idx % 2 === 1 ? ' artifact-row--reverse' : ''}`}
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
           >
             <motion.button
               type="button"
               className="artifact-prop-btn"
-              style={{ '--tilt': project.tilt }}
+              style={{ rotate: project.tilt }}
               whileHover={reduced ? undefined : { rotate: 0, scale: 1.02 }}
-              whileTap={reduced ? undefined : { scale: 0.985 }}
+              whileTap={reduced ? undefined : { rotate: 0, scale: 0.985 }}
               transition={{ type: 'spring', stiffness: 280, damping: 22 }}
               onClick={() => onSelectProject(project)}
             >
@@ -265,7 +269,7 @@ export default memo(function ArtifactsShowcase({ onSelectProject, onOpenWorkRout
                 ))}
               </div>
             </div>
-          </li>
+          </motion.li>
         ))}
       </ol>
     </section>

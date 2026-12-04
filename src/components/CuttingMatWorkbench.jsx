@@ -85,6 +85,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
   const [isDesktop, setIsDesktop] = useState(true)
   const [topZ, setTopZ] = useState(12)
   const [zMap, setZMap] = useState({})
+  const [activeCardId, setActiveCardId] = useState(null)
   const [maskPeeled, setMaskPeeled] = useState(false)
   const reduced = useReducedMotion()
 
@@ -108,6 +109,7 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
     setResetCount((c) => c + 1)
     setZMap({})
     setTopZ(12)
+    setActiveCardId(null)
     setMaskPeeled(false)
   }
 
@@ -146,34 +148,61 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
             </div>
 
             <div ref={matRef} key={`${resetCount}-${isDesktop ? 'd' : 'm'}`} className="mat-drag-arena">
-              {CUTTING_MAT_ITEMS.map((card, index) => (
-                <motion.div
-                  key={card.id}
-                  data-mat-card={card.id}
-                  className={`mat-card mat-card--${card.tone || card.kind}`}
-                  drag={isDesktop}
-                  dragConstraints={matRef}
-                  dragElastic={0.14}
-                  dragMomentum={!reduced}
-                  initial={
-                    isDesktop
-                      ? { x: card.x, y: card.y, rotate: card.rotate }
-                      : { x: 0, y: 0, rotate: 0 }
-                  }
-                  style={{ zIndex: zMap[card.id] ?? index + 1 }}
-                  whileHover={isDesktop && !reduced ? { scale: 1.03 } : undefined}
-                  whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
-                  onPointerDown={() => bringToFront(card.id)}
-                  transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                >
-                  <MatCardContent card={card} />
-                </motion.div>
-              ))}
+              {CUTTING_MAT_ITEMS.map((card, index) => {
+                const mobTilt = Number((card.rotate * 0.72).toFixed(2))
+                const isActiveMobile = !isDesktop && activeCardId === card.id
+                return (
+                  <motion.div
+                    key={card.id}
+                    data-mat-card={card.id}
+                    className={`mat-card mat-card--${card.tone || card.kind}${
+                      index % 2 === 1 ? ' mat-card--stagger' : ''
+                    }${isActiveMobile ? ' mat-card--lifted' : ''}`}
+                    drag={isDesktop}
+                    dragConstraints={matRef}
+                    dragElastic={0.14}
+                    dragMomentum={!reduced}
+                    initial={
+                      isDesktop
+                        ? { x: card.x, y: card.y, rotate: card.rotate }
+                        : reduced
+                          ? { x: 0, y: 0, rotate: mobTilt }
+                          : { opacity: 0, x: 0, y: 18, rotate: 0 }
+                    }
+                    whileInView={
+                      isDesktop
+                        ? undefined
+                        : {
+                            opacity: 1,
+                            y: isActiveMobile ? -4 : 0,
+                            rotate: isActiveMobile ? 0 : mobTilt,
+                            scale: isActiveMobile ? 1.02 : 1,
+                          }
+                    }
+                    viewport={{ once: true, amount: 0.12 }}
+                    style={{ zIndex: zMap[card.id] ?? index + 1 }}
+                    whileHover={isDesktop && !reduced ? { scale: 1.03 } : undefined}
+                    whileTap={reduced ? undefined : { scale: 0.98, rotate: 0 }}
+                    whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
+                    onPointerDown={() => bringToFront(card.id)}
+                    onClick={
+                      isDesktop
+                        ? undefined
+                        : () => setActiveCardId((prev) => (prev === card.id ? null : card.id))
+                    }
+                    transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  >
+                    <MatCardContent card={card} />
+                  </motion.div>
+                )
+              })}
             </div>
 
             <div className="cutting-mat__footer">
               <span className="cutting-mat__hint mono">
-                Grab &amp; toss any card · click to bring forward
+                {isDesktop
+                  ? 'Grab & toss any card · click to bring forward'
+                  : 'Tap any card to lift · tap mask below to reveal'}
               </span>
               <span className="cutting-mat__motto">Built close to the hardware.</span>
             </div>
@@ -186,6 +215,8 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
             ref={maskArenaRef}
             className="peek-card-wrap"
             initial={false}
+            whileInView={isDesktop || reduced ? undefined : { y: 10, rotate: -0.8 }}
+            viewport={{ once: true, amount: 0.25 }}
             whileHover={reduced ? undefined : { y: 14, rotate: -1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
@@ -211,16 +242,26 @@ export default memo(function CuttingMatWorkbench({ onOpenAbout }) {
                 data-peek-mask
                 className="peek-mask-sticker mono"
                 drag
-                dragConstraints={{ left: -90, right: 90, top: -60, bottom: 70 }}
+                dragConstraints={
+                  isDesktop
+                    ? { left: -90, right: 90, top: -60, bottom: 70 }
+                    : { left: -54, right: 54, top: -36, bottom: 44 }
+                }
                 dragElastic={0.18}
                 dragMomentum={!reduced}
                 whileDrag={{ scale: 1.06, rotate: 6, cursor: 'grabbing' }}
                 onDragEnd={() => setMaskPeeled(true)}
                 onClick={() => setMaskPeeled((v) => !v)}
-                animate={maskPeeled ? { x: 88, y: -32, rotate: 12 } : { x: 0, y: 0, rotate: -3 }}
+                animate={
+                  maskPeeled
+                    ? isDesktop
+                      ? { x: 88, y: -32, rotate: 12 }
+                      : { x: 54, y: -20, rotate: 10 }
+                    : { x: 0, y: 0, rotate: -3 }
+                }
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               >
-                <span>{maskPeeled ? 'revealed!' : 'DRAG MASK ↗'}</span>
+                <span>{maskPeeled ? 'revealed!' : isDesktop ? 'DRAG MASK ↗' : 'TAP MASK ↗'}</span>
               </motion.button>
             </div>
 

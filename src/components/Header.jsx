@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NAV_LINKS } from '../data/site'
 
@@ -34,6 +34,14 @@ function broadcastHeroWord(word) {
 
 export default memo(function Header({ currentRoute, onNavigate }) {
   const [hovered, setHovered] = useState(null)
+  const [tapped, setTapped] = useState(null)
+  const tapTimerRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+    }
+  }, [])
 
   const handleEnter = (link) => {
     setHovered(link.id)
@@ -45,7 +53,17 @@ export default memo(function Header({ currentRoute, onNavigate }) {
     broadcastHeroWord('software')
   }
 
+  const flashTapStroke = (link) => {
+    setTapped(link.id)
+    broadcastHeroWord(link.heroWord)
+    if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+    tapTimerRef.current = window.setTimeout(() => {
+      setTapped(null)
+    }, 950)
+  }
+
   const handleNavClick = (e, link) => {
+    flashTapStroke(link)
     if (link.route) {
       e.preventDefault()
       onNavigate(link.route)
@@ -76,7 +94,8 @@ export default memo(function Header({ currentRoute, onNavigate }) {
         <ul className="top-nav__list">
           {NAV_LINKS.map((link) => {
             const isActiveRoute = link.route && currentRoute === link.route
-            const showOval = hovered === link.id || isActiveRoute
+            const showAccent = hovered === link.id || tapped === link.id
+            const showOval = showAccent || isActiveRoute
             return (
               <li
                 key={link.id}
@@ -85,7 +104,7 @@ export default memo(function Header({ currentRoute, onNavigate }) {
                 onMouseLeave={handleLeave}
               >
                 <AnimatePresence>
-                  {hovered === link.id && (
+                  {showAccent && (
                     <motion.div
                       className="top-nav__popup"
                       initial={{ opacity: 0, y: 6 }}
@@ -124,7 +143,7 @@ export default memo(function Header({ currentRoute, onNavigate }) {
                 </a>
 
                 <AnimatePresence>
-                  {hovered === link.id && (
+                  {showAccent && (
                     <motion.span
                       className="top-nav__tag mono"
                       initial={{ opacity: 0, y: -4 }}

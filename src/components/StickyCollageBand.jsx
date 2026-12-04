@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { BELIEF_NOTES, COLLAGE_ITEMS } from '../data/site'
 import { BrandIcon, TerminalIcon } from './Icons'
@@ -47,16 +47,20 @@ function MiniCollagePreview({ item }) {
   )
 }
 
-function CollageCard({ item, progress, reduced, onInspect }) {
-  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [item.speed * -1.4, item.speed * 1.4])
+function CollageCard({ item, mobOrder, progress, reduced, onInspect }) {
+  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [item.speed * -1.2, item.speed * 1.2])
 
   return (
     <motion.button
       type="button"
       className={`collage-card collage-card--${item.col}`}
-      style={{ y, '--tilt': `${item.tilt}deg` }}
+      style={{ y, rotate: item.tilt, '--mob-order': mobOrder }}
+      initial={reduced ? false : { opacity: 0, scale: 0.96 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
       whileHover={reduced ? undefined : { rotate: 0, scale: 1.02 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+      whileTap={reduced ? undefined : { rotate: 0, scale: 0.98 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
       onClick={() => onInspect?.(item.previewKind)}
     >
       <span className="collage-card__tape" aria-hidden="true" />
@@ -67,7 +71,6 @@ function CollageCard({ item, progress, reduced, onInspect }) {
 
 export default memo(function StickyCollageBand({ onSelectArtifact }) {
   const trackRef = useRef(null)
-  const [isWide, setIsWide] = useState(true)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -80,14 +83,6 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
     mass: 0.4,
   })
 
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1120px)')
-    const sync = () => setIsWide(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
-
   const note1Y = useTransform(smoothProgress, [0.16, 0.46], reduced ? [0, 0] : [0, -110])
   const note1Rot = useTransform(smoothProgress, [0.16, 0.46], reduced ? [-2.5, -2.5] : [-2.5, -14])
   const note1Op = useTransform(smoothProgress, [0.22, 0.46], reduced ? [1, 1] : [1, 0])
@@ -96,6 +91,7 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
   const note2Rot = useTransform(smoothProgress, [0.48, 0.78], reduced ? [2, 2] : [2, 12])
   const note2Op = useTransform(smoothProgress, [0.56, 0.78], reduced ? [1, 1] : [1, 0])
 
+  const peekShotY = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [-12, 16])
   const marginSlipY = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [36, -36])
   const stampSealY = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [-28, 32])
 
@@ -111,42 +107,38 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
 
   return (
     <section ref={trackRef} className="collage-band" aria-label="Engineering Collage">
-      {isWide && (
-        <>
-          <div className="collage-peek-shot" aria-hidden="true">
-            <span className="mask-tape mask-tape--top" />
-            <img
-              src="/assets/exhale-phone-home.webp"
-              alt=""
-              width="320"
-              height="715"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+      <motion.div className="collage-peek-shot" style={{ y: peekShotY, rotate: -6 }} aria-hidden="true">
+        <span className="mask-tape mask-tape--top" />
+        <img
+          src="/assets/exhale-phone-home.webp"
+          alt=""
+          width="320"
+          height="715"
+          loading="lazy"
+          decoding="async"
+        />
+      </motion.div>
 
-          <motion.div
-            style={{ y: marginSlipY }}
-            className="collage-ephemera collage-ephemera--left print-qc-slip mono"
-            aria-hidden="true"
-          >
-            <span className="print-qc-slip__head">BRINAOS · LOG</span>
-            <span className="print-qc-slip__row">EROFS: MOUNTED</span>
-            <span className="print-qc-slip__row">SMALI: PATCHED</span>
-            <span className="print-qc-slip__row">XBL: DDR5 SAFE</span>
-          </motion.div>
+      <motion.div
+        style={{ y: marginSlipY, rotate: -4 }}
+        className="collage-ephemera collage-ephemera--left print-qc-slip mono"
+        aria-hidden="true"
+      >
+        <span className="print-qc-slip__head">BRINAOS · LOG</span>
+        <span className="print-qc-slip__row">EROFS: MOUNTED</span>
+        <span className="print-qc-slip__row">SMALI: PATCHED</span>
+        <span className="print-qc-slip__row">XBL: DDR5 SAFE</span>
+      </motion.div>
 
-          <motion.div
-            style={{ y: stampSealY }}
-            className="collage-ephemera collage-ephemera--right postal-seal mono"
-            aria-hidden="true"
-          >
-            <span>OFFICIAL BAKASU</span>
-            <strong>FEATHER</strong>
-            <span>OP9 · OP9 PRO</span>
-          </motion.div>
-        </>
-      )}
+      <motion.div
+        style={{ y: stampSealY, rotate: -8 }}
+        className="collage-ephemera collage-ephemera--right postal-seal mono"
+        aria-hidden="true"
+      >
+        <span>OFFICIAL BAKASU</span>
+        <strong>FEATHER</strong>
+        <span>OP9 · OP9 PRO</span>
+      </motion.div>
 
       <div className="sticky-notes-rail" aria-hidden="true">
         <div className="sticky-notes-stack">
@@ -180,10 +172,11 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
 
       <div className="collage-columns">
         <div className="collage-col collage-col--left">
-          {leftItems.map((item) => (
+          {leftItems.map((item, idx) => (
             <CollageCard
               key={item.id}
               item={item}
+              mobOrder={idx * 2}
               progress={smoothProgress}
               reduced={reduced}
               onInspect={mapKindToArtifact}
@@ -192,10 +185,11 @@ export default memo(function StickyCollageBand({ onSelectArtifact }) {
         </div>
 
         <div className="collage-col collage-col--right">
-          {rightItems.map((item) => (
+          {rightItems.map((item, idx) => (
             <CollageCard
               key={item.id}
               item={item}
+              mobOrder={idx * 2 + 1}
               progress={smoothProgress}
               reduced={reduced}
               onInspect={mapKindToArtifact}

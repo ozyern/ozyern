@@ -1,10 +1,13 @@
 import { memo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ARCHIVE, SPECS } from '../data/site'
 import { ArrowUpRight, BrandIcon } from './Icons'
 
 const SPIRAL_RINGS = Array.from({ length: 18 }, (_, i) => i)
 
 export default memo(function SpiralArchive() {
+  const reduced = useReducedMotion()
+
   return (
     <section id="archive" className="spiral-section" aria-labelledby="archive-title">
       <div className="section-label-row">
@@ -25,7 +28,14 @@ export default memo(function SpiralArchive() {
 
         <ul className="spiral-list">
           {ARCHIVE.map((item, idx) => (
-            <li key={item.name} className="spiral-row">
+            <motion.li
+              key={item.name}
+              className="spiral-row"
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="spiral-row__copy">
                 <h3 className="spiral-row__name">{item.name}</h3>
                 <span className="spiral-row__tag mono">{item.tag}</span>
@@ -49,7 +59,7 @@ export default memo(function SpiralArchive() {
                 </span>
                 <span className="spiral-thumb__body mono">{item.linkLabel}</span>
               </a>
-            </li>
+            </motion.li>
           ))}
         </ul>
 

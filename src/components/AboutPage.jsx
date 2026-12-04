@@ -1,11 +1,20 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ABOUT_MODAL, PROFILE, SPECS } from '../data/site'
 import { ArrowLeft, ArrowUpRight } from './Icons'
 
 export default memo(function AboutPage({ onNavigate }) {
   const [maskPeeled, setMaskPeeled] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(true)
   const reduced = useReducedMotion()
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 721px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   return (
     <section className="about-route" aria-labelledby="about-route-title">
@@ -65,15 +74,25 @@ export default memo(function AboutPage({ onNavigate }) {
                 type="button"
                 className="about-polaroid-mask mono"
                 drag
-                dragConstraints={{ left: -120, right: 120, top: -90, bottom: 90 }}
+                dragConstraints={
+                  isDesktop
+                    ? { left: -120, right: 120, top: -90, bottom: 90 }
+                    : { left: -60, right: 60, top: -48, bottom: 48 }
+                }
                 dragElastic={0.2}
                 dragMomentum={!reduced}
                 whileDrag={{ scale: 1.04, cursor: 'grabbing' }}
                 onClick={() => setMaskPeeled((v) => !v)}
-                animate={maskPeeled ? { x: 132, y: -26, rotate: 14 } : { x: 0, y: 0, rotate: -2 }}
+                animate={
+                  maskPeeled
+                    ? isDesktop
+                      ? { x: 132, y: -26, rotate: 14 }
+                      : { x: 64, y: -18, rotate: 10 }
+                    : { x: 0, y: 0, rotate: -2 }
+                }
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               >
-                <span>{maskPeeled ? 'Peek Revealed' : 'Drag Mask Aside ↗'}</span>
+                <span>{maskPeeled ? 'Peek Revealed' : isDesktop ? 'Drag Mask Aside ↗' : 'Tap Mask Aside ↗'}</span>
               </motion.button>
             </div>
           </div>

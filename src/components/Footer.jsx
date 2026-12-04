@@ -1,17 +1,28 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import { INTEREST_OPTIONS, PROFILE, SOCIALS } from '../data/site'
 import { ArrowUpRight, BrandIcon, CheckIcon, CopyIcon, DiscIcon } from './Icons'
 
 /* Minimal Muji-style single-stroke architectural schematic (fill="none", uniform strokeWidth=1.65) */
 function ProgressiveSketch({ level, reduced }) {
-  const show1 = level >= 1
-  const show2 = level >= 2
-  const show3 = level >= 3
+  const svgRef = useRef(null)
+  const inView = useInView(svgRef, { once: true, amount: 0.15 })
+  const active = reduced || inView
+  const show1 = active && level >= 1
+  const show2 = active && level >= 2
+  const show3 = active && level >= 3
   const ease = [0.22, 1, 0.36, 1]
 
   return (
-    <svg className="sketch-fill-svg" viewBox="0 0 240 190" fill="none" aria-hidden="true">
+    <svg ref={svgRef} className="sketch-fill-svg" viewBox="0 0 240 190" fill="none" aria-hidden="true">
       {/* Layer 1: Architectural open notebook / drafting plane */}
       <motion.path
         d="M36 44h168v104H36z"
@@ -19,18 +30,18 @@ function ProgressiveSketch({ level, reduced }) {
         strokeWidth="1.65"
         strokeLinecap="round"
         strokeLinejoin="round"
-        initial={false}
+        initial={{ pathLength: 0, opacity: 0.16 }}
         animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 1 : 0.16 }}
-        transition={{ duration: reduced ? 0 : 0.38, ease }}
+        transition={{ duration: reduced ? 0 : 0.48, ease }}
       />
       <motion.path
         d="M120 44v104"
         stroke="#e35342"
         strokeWidth="1.65"
         strokeLinecap="round"
-        initial={false}
+        initial={{ pathLength: 0, opacity: 0 }}
         animate={{ pathLength: show1 ? 1 : 0, opacity: show1 ? 0.65 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.32, ease }}
+        transition={{ duration: reduced ? 0 : 0.38, delay: reduced ? 0 : 0.08, ease }}
       />
 
       {/* Layer 2: Precision acoustic waveform + calibrated device chassis line */}
@@ -79,12 +90,25 @@ function ProgressiveSketch({ level, reduced }) {
 }
 
 export default memo(function Footer({ copied, onCopyEmail }) {
+  const footerRef = useRef(null)
   const lyricRef = useRef(null)
   const [lyricInView, setLyricInView] = useState(false)
   const [checked, setChecked] = useState(() =>
     Object.fromEntries(INTEREST_OPTIONS.map((opt) => [opt.id, opt.defaultChecked])),
   )
   const reduced = useReducedMotion()
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  })
+  const smoothFooter = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    mass: 0.4,
+  })
+  const leftSlipY = useTransform(smoothFooter, [0, 1], reduced ? [0, 0] : [18, -6])
+  const rightSealY = useTransform(smoothFooter, [0, 1], reduced ? [0, 0] : [-14, 6])
 
   useEffect(() => {
     const el = lyricRef.current
@@ -106,23 +130,34 @@ export default memo(function Footer({ copied, onCopyEmail }) {
   const checkedCount = Object.values(checked).filter(Boolean).length
 
   return (
-    <footer id="contact" className="site-footer" aria-labelledby="contact-title">
-      <div className="footer-ephemera footer-ephemera--left print-qc-slip mono" aria-hidden="true">
+    <footer ref={footerRef} id="contact" className="site-footer" aria-labelledby="contact-title">
+      <motion.div
+        style={{ y: leftSlipY, rotate: -3 }}
+        className="footer-ephemera footer-ephemera--left print-qc-slip mono"
+        aria-hidden="true"
+      >
         <span className="print-qc-slip__head">TIMEZONE · IST</span>
         <span className="print-qc-slip__row">UTC +05:30 INDIA</span>
         <span className="print-qc-slip__row">STACK: KMP / C / RUST</span>
-      </div>
+      </motion.div>
 
-      <div className="footer-ephemera footer-ephemera--right postal-seal mono" aria-hidden="true">
+      <motion.div
+        style={{ y: rightSealY, rotate: 7 }}
+        className="footer-ephemera footer-ephemera--right postal-seal mono"
+        aria-hidden="true"
+      >
         <span>DISPATCHED</span>
         <strong>OZYERN</strong>
         <span>2025 — 2026</span>
-      </div>
+      </motion.div>
 
       <motion.div
         className="index-card"
+        initial={reduced ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
         animate={reduced ? undefined : { rotate: checkedCount === 3 ? -1.2 : 0 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
       >
         <div className="index-card__left">
           <h2 id="contact-title" className="index-card__title">
