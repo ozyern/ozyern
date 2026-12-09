@@ -18,7 +18,7 @@ i port ColorOS to Snapdragon 888 hardware, maintain custom Linux kernels and a R
 | :--- | :--- | :--- |
 | **ROG Strix SCAR 16 (2025)** | Ubuntu + bash | build rig — everything gets compiled here |
 | **OnePlus 13** | Stock ColorOS 17 | daily driver |
-| **OnePlus 9 Pro** (`lemonadep`) | custom ROMs & kernels | test device, broken |
+| **OnePlus 9 Pro** (`lemonadep`) | custom ROMs & kernels | test device|
 
 ### side notes
 
