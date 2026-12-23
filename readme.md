@@ -1,31 +1,39 @@
-# yo, i'm ozyern
+# yo, i'm ozyern 🎧
 
-i port ColorOS to Snapdragon 888 hardware, maintain custom Linux kernels and a Rust recovery for the OnePlus 9 Pro, and build cross-platform audio software. sometimes websites.
+i put ColorOS on phones that didn't ask for it, and make a music player on the side. the side got big.
 
-[about.ozyern.me](https://about.ozyern.me) · [@ozyern](https://twitter.com/iozyern) · [ozyern.dev@gmail.com](mailto:ozyern.dev@gmail.com) · `UTC+05:30 (IST)`
+[about.ozyern.me](https://about.ozyern.me) · [@iozyern](https://twitter.com/iozyern) · [ozyern.dev@gmail.com](mailto:ozyern.dev@gmail.com)
 
----
+### exhale
 
-### what i build
+[![release](https://img.shields.io/github/v/release/ozyern/exhale?label=&color=0f5c46)](https://github.com/ozyern/exhale/releases/latest) [![downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fozyern%2Fexhale%2Fmaster%2Fassets%2Fdownloads.json&color=d9a441)](https://github.com/ozyern/exhale/releases)
 
-- **[Exhale](https://github.com/ozyern/Exhale)** (`v1.0.601`) — open-source music player across Android, Windows, and Wear OS with Wi-Fi playback handoff (Exhale Connect), live synced lyrics, and Hi-Res Lossless playback · [exhale.ozyern.me](https://exhale.ozyern.me)
-- **[BrinaOS](https://github.com/ozyern/BrinaOS)** — ColorOS 17 porting script and ROM work for SM8350 / SM8250 devices
-- **Feather** — custom Linux 5.4 kernel and official BakaSU kernel for the OnePlus 9 & 9 Pro (`lemonade` / `lemonadep`)
+open source music player for Android, Windows and Wear OS. your phone, pc and watch finally get along.
 
-### setup
+new in **1.0.703**:
 
-| machine | running | role |
-| :--- | :--- | :--- |
-| **ROG Strix SCAR 16 (2025)** | Ubuntu + bash | build rig — everything gets compiled here |
-| **OnePlus 13** | Stock ColorOS 17 | daily driver |
-| **OnePlus 9 Pro** (`lemonadep`) | custom ROMs & kernels | test device|
+- 💚 emerald and gold all over, plus a rebuilt desktop player
+- 🎤 immersive lyrics, where the words fly at you as they're sung
+- 🔌 bit-perfect audio on Android, straight to your USB DAC
+- 🔍 search that forgives your typos
 
-### side notes
+[get it](https://github.com/ozyern/exhale/releases/latest) · [source](https://github.com/ozyern/exhale) · [exhale.ozyern.me](https://exhale.ozyern.me)
 
-- everything i ship ends up named after a sabrina carpenter track — *Exhale, Feather, Espresso, BrinaOS, BrinaCam*
-- usually around in `UTC+05:30 (IST)`
+### also mine
 
-<br />
+- **[BrinaOS](https://github.com/ozyern/BrinaOS)** ColorOS 17 ports for SM8350 and SM8250
+- **[Feather](https://github.com/ozyern/feather-kernel-sm8350)** linux 5.4 kernel for the OnePlus 9 and 9 Pro, with BakaSU
+- **[Brina Recovery](https://github.com/ozyern/brina-recovery-sm8350)** a recovery in rust, very beta
+
+yes, they're named after sabrina carpenter things. no, i won't stop.
+
+### the desk
+
+- 💻 **ROG Strix SCAR 16** compiles everything, doubles as a heater
+- 📱 **OnePlus 13** daily driver, stock, off limits
+- 🧪 **OnePlus 9 Pro** test device, has seen things
+
+### on repeat
 
 <p align="center">
   <a href="https://spotify-github-profile.kittinanx.com/api/view?uid=31hf7vddxmc4nepqpdclkr74r2am&redirect=true">
