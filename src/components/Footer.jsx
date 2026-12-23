@@ -251,7 +251,7 @@ export default memo(function Footer({ copied, onCopyEmail }) {
                 <DiscIcon size={14} className="lyric-note" />
                 <span>
                   Now he&apos;s thinkin&apos; &apos;bout me every night, oh — Feather · Espresso ·
-                  Exhale v1.0.601 · Official BakaSU Kernel
+                  Exhale v1.0.703 · Official BakaSU Kernel
                 </span>
                 <DiscIcon size={14} className="lyric-note" />
               </span>

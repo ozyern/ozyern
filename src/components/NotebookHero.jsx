@@ -257,12 +257,12 @@ export default memo(function NotebookHero({ copied, onCopyEmail }) {
 
                   <a
                     className="stamp-btn"
-                    href="https://github.com/ozyern/exhale/releases/tag/v1.0.601"
+                    href="https://github.com/ozyern/exhale/releases/tag/v1.0.703"
                     target="_blank"
                     rel="noreferrer noopener"
                   >
                     <BrandIcon name="android" size={13} />
-                    <span>Exhale v1.0.601</span>
+                    <span>Exhale v1.0.703</span>
                     <ArrowUpRight size={13} />
                   </a>
 
@@ -273,7 +273,7 @@ export default memo(function NotebookHero({ copied, onCopyEmail }) {
                 </div>
               </div>
 
-              {/* Real Exhale v1.0.601 Phone & Wear OS Visual Showcase + Adapted Mobile Ephemera */}
+              {/* Real Exhale v1.0.703 Phone & Wear OS Visual Showcase + Adapted Mobile Ephemera */}
               <motion.div className="hero-spread__art" style={{ y: showcaseY }} aria-hidden="true">
                 {!isWide && (
                   <div className="hero-mobile-ephemera">
@@ -290,7 +290,7 @@ export default memo(function NotebookHero({ copied, onCopyEmail }) {
                 )}
 
                 <div className="hero-device-stage">
-                  <span className="hero-device-stage__tag mono">EXHALE v1.0.601 · LIVE UI</span>
+                  <span className="hero-device-stage__tag mono">EXHALE v1.0.703 · LIVE UI</span>
                   <img
                     src="/assets/exhale-device.webp"
                     alt=""

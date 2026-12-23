@@ -16,7 +16,7 @@ export default memo(function WorkPage({ onSelectProject, onNavigate }) {
 
         <h1 className="section-heading">Repositories I&apos;ve shipped, systems I&apos;ve tuned</h1>
         <p className="section-subhint mono">
-          Exhale v1.0.601 · BrinaOS · Official BakaSU Feather Kernel · Brina Recovery ·{' '}
+          Exhale v1.0.703 · BrinaOS · Official BakaSU Feather Kernel · Brina Recovery ·{' '}
           <a
             href="/"
             className="inline-route-link"
